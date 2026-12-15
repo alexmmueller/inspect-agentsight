@@ -1,0 +1,23 @@
+{
+  "upstream": {
+    "repository": "https://github.com/eunomia-bpf/agentsight",
+    "commit": "23cb283e46260e5aef9f8dc1d197f4b23d8ca2ed"
+  },
+  "source_sha256": {
+    "collector/src/main.rs": "bcf41c5869dd9594b5279dc529ae3c71f814eaa4cbfeaf8d7df684aace30b270",
+    "collector/src/cmd_debug.rs": "93cdb1af97bee591f2f5370877620b9446c90481786907c24cedc9e6e622fe5e",
+    "collector/src/cmd_trace.rs": "d37f0e54d9ce8ac4050f4ef939b66bf58d179905e0d37067a9efdc9ff13f15e4",
+    "ext/analysis/src/sinks/sqlite.rs": "8167e030fd6938729379cfcef9bb32f2833ed6f8adb38cba78426e8d79c14e14",
+    "ext/analysis/src/view/canonical.rs": "e493562bc7c7b942b30e6847bdaa2f0433176f23cb1d1eea57f23e35c1b64966",
+    "ext/analysis/src/view/projection.rs": "7556882a8c534cc63ea2954eaa15d6e5a6da0b8d7c15e910af53cc8d2e4e98c5",
+    "bpf/process.c": "282b57b25d5b9d499a6b7403ac32c5d7412e7b18cf2f2ddeecc969185f855cfd",
+    "Makefile": "5827ada2e8823d23ed65a76aaf7377f1087ae01fae23d28e0c3b0d3ebfc393a5"
+  },
+  "published_image_observation": {
+    "image": "ghcr.io/eunomia-bpf/agentsight",
+    "index_digest": "sha256:cc5e4a89ae74e9648aae9d7154fd8dabd150caa1642a8877eb3bfe93e6e20a0d",
+    "provenance_revision": "bf7d913a74b9c3b187de60a56bbdb793b6873d22",
+    "used": false,
+    "reason": "OCI provenance resolves to a different commit; requested source-commit tag returned HTTP 404. Build from pinned source instead."
+  }
+}

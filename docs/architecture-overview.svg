@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">AgentSight evidence added to an Inspect monitoring setup</title>
+<desc id="desc">The existing subject model communicates with the Inspect runner and its tool sandbox. The existing monitoring judge receives the transcript. Added AgentSight observes sandbox effects from the Linux host. Our adapter binds observations to the sample and supplies evidence to the same configured judge. Grey is existing Inspect, blue is added upstream AgentSight, green is our adapter. Existing approval, isolation and decision policies are retained.</desc>
+<defs>
+ <marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#9aa5b1"/></marker>
+ <marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#3273b9"/></marker>
+ <marker id="green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#16845a"/></marker>
+ <style>text{font-family:Arial,Helvetica,sans-serif;fill:#253247}.h{font-size:30px;font-weight:700}.sub{font-size:22px;fill:#59677a}.cap{font-size:17px;font-weight:700;letter-spacing:1.6px}.label{font-size:21px;fill:#59677a}.tiny{font-size:16px;fill:#738093}.base{fill:#fff;stroke:#c8d0d9;stroke-width:2}.oldline{stroke:#9aa5b1;stroke-width:3;fill:none;marker-end:url(#grey)}.newlined{stroke:#3273b9;stroke-width:3.5;stroke-dasharray:8 7;fill:none;marker-end:url(#blue)}.newsolid{stroke:#16845a;stroke-width:4;fill:none;marker-end:url(#green)}</style>
+</defs>
+<rect width="1600" height="900" fill="#fff"/>
+
+<!-- Only the execution host, not the evaluator/judge, is in this boundary. -->
+<rect x="925" y="70" width="605" height="510" rx="25" fill="#f7f9fc" stroke="#d5dce5" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="955" y="112" class="cap" style="fill:#738093">LINUX EXECUTION HOST</text>
+<text x="955" y="145" class="tiny" style="fill:#16845a;font-weight:700">Co-deployed by our Inspect sandbox extension</text>
+<text x="80" y="112" class="cap" style="fill:#738093">EXISTING INSPECT SETUP</text>
+
+<!-- Connectors behind components. -->
+<path d="M340 240H475" class="oldline" marker-start="url(#grey)"/>
+<text x="408" y="213" class="label" text-anchor="middle">Model calls</text>
+<path d="M765 240H980" class="oldline" marker-start="url(#grey)"/>
+<text x="872" y="213" class="label" text-anchor="middle">Tool calls / results</text>
+<path d="M620 305V625" class="oldline"/>
+<rect x="566" y="448" width="178" height="34" fill="#fff"/>
+<text x="586" y="472" class="label">Transcript</text>
+<path d="M1227 330V412" class="newlined"/>
+<text x="1250" y="381" class="label" style="fill:#3273b9">Kernel events</text>
+<path d="M1227 542V625" class="newsolid"/>
+<text x="1250" y="602" class="label" style="fill:#16845a">Observed effects</text>
+<path d="M980 690H765" class="newsolid"/>
+<text x="872" y="665" class="label" text-anchor="middle" style="fill:#16845a">Extra evidence</text>
+
+<!-- Existing subject model. -->
+<rect x="80" y="175" width="260" height="130" rx="19" class="base"/>
+<rect x="106" y="202" width="34" height="34" rx="8" fill="#edf0f4"/>
+<path d="M113 212H133M113 219H128M113 226H130" stroke="#738093" stroke-width="2"/>
+<text x="106" y="271" class="h">Subject LLM</text>
+
+<!-- Existing evaluator. -->
+<rect x="475" y="175" width="290" height="130" rx="19" class="base"/>
+<text x="505" y="225" class="h">Inspect runner</text>
+<text x="505" y="269" class="sub">Task + agent loop</text>
+
+<!-- Existing containment remains. -->
+<rect x="980" y="165" width="495" height="165" rx="19" class="base"/>
+<text x="1010" y="216" class="h">Tool sandbox</text>
+<text x="1010" y="258" class="sub">Commands · scripts · child processes</text>
+<text x="1010" y="300" class="tiny">Existing approvals and isolation retained</text>
+
+<!-- Added upstream sensor, not authored by this project. -->
+<rect x="980" y="415" width="495" height="127" rx="19" fill="#eaf3ff" stroke="#3273b9" stroke-width="2.5"/>
+<text x="1010" y="449" class="cap" style="fill:#3273b9">ADDED UPSTREAM COMPONENT</text>
+<text x="1010" y="488" class="h" style="fill:#235b93">AgentSight</text>
+<text x="1010" y="521" class="sub">Host-side sensor, outside agent container</text>
+
+<!-- Our new integration. -->
+<rect x="980" y="625" width="495" height="130" rx="19" fill="#e8f7ef" stroke="#16845a" stroke-width="3"/>
+<text x="1010" y="661" class="cap" style="fill:#16845a">OUR MONITOR INTEGRATION</text>
+<text x="1010" y="701" class="h" style="fill:#146b4b">Evidence adapter</text>
+<text x="1010" y="735" class="sub" style="font-size:21px">Correlate tool calls + observed events</text>
+
+<!-- Same operator-configured judge, not a replacement model. -->
+<rect x="475" y="625" width="290" height="130" rx="19" class="base"/>
+<text x="505" y="677" class="h">Monitoring LLM</text>
+<text x="505" y="719" class="sub">Configured judge</text>
+<text x="620" y="793" class="label" text-anchor="middle">Existing decision policy + log</text>
+
+<!-- The provenance legend remains outside the host boundary. -->
+<circle cx="90" cy="844" r="7" fill="#9aa5b1"/><text x="108" y="850" class="tiny">Existing Inspect</text>
+<circle cx="320" cy="844" r="7" fill="#3273b9"/><text x="338" y="850" class="tiny">AgentSight (upstream)</text>
+<circle cx="680" cy="844" r="7" fill="#16845a"/><text x="698" y="850" class="tiny">Our co-deployment + evidence adapter</text>
+<text x="80" y="884" class="tiny">Architecture based on Inspect sandbox / Sentinel lifecycle docs. AgentSight shares the host kernel trust boundary. Post-action detection ≠ rollback.</text>
+</svg>

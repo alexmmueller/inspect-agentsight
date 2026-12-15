@@ -1,0 +1,28 @@
+# Source-pinned build; compilation never runs the tracer or BPF runtime tests.
+FROM node:22-bookworm AS node
+FROM rust:1.92-bookworm AS build
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+ENV CARGO_BUILD_JOBS=1 NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=2048
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git ca-certificates clang llvm libelf-dev zlib1g-dev \
+    make pkg-config cmake && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+RUN git init && git remote add origin https://github.com/eunomia-bpf/agentsight.git \
+    && git fetch --depth 1 origin 23cb283e46260e5aef9f8dc1d197f4b23d8ca2ed \
+    && git checkout --detach FETCH_HEAD \
+    && test "$(git rev-parse HEAD)" = 23cb283e46260e5aef9f8dc1d197f4b23d8ca2ed \
+    && git submodule update --init --recursive
+RUN make build
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends libelf1 zlib1g \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /src/collector/target/release/agentsight /app/agentsight
+COPY sensor-entrypoint.sh /app/sensor-entrypoint.sh
+RUN chmod 755 /app/sensor-entrypoint.sh
+LABEL org.opencontainers.image.source="https://github.com/eunomia-bpf/agentsight" \
+      org.opencontainers.image.revision="23cb283e46260e5aef9f8dc1d197f4b23d8ca2ed"
+ENTRYPOINT ["/app/sensor-entrypoint.sh"]

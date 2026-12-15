@@ -1,0 +1,42 @@
+name: inspect-agentsight
+services:
+  sandbox:
+    image: python:3.12-slim-bookworm
+    user: "65534:65534"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    network_mode: none
+    pids_limit: 64
+    mem_limit: 256m
+    cpus: 1
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=32m,mode=1777"]
+    volumes:
+      - ./workload.py:/demo.py:ro
+    command: [python, -B, /demo.py]
+    stop_grace_period: 5s
+  sensor:
+    profiles: [capture]
+    build:
+      context: .
+      dockerfile: Dockerfile.agentsight
+    image: inspect-agentsight-sensor:23cb283e4626
+    privileged: true
+    pid: host
+    network_mode: none
+    environment:
+      AGENTSIGHT_CAPTURE_OPT_IN: ${AGENTSIGHT_CAPTURE_OPT_IN:-no}
+      TARGET_PID: ${TARGET_PID:-0}
+    volumes:
+      - /sys:/sys:ro
+      - /usr:/usr:ro
+      - /lib:/lib:ro
+      - type: bind
+        source: ${EVIDENCE_DIR:-./evidence}
+        target: /evidence
+        bind:
+          create_host_path: false
+    stop_signal: SIGINT
+    stop_grace_period: 30s
+    pids_limit: 128
+    mem_limit: 1g

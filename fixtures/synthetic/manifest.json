@@ -1,0 +1,41 @@
+{
+  "schema": "agentsight-legacy-subset-v1",
+  "bindings": [
+    {
+      "run_id": "synthetic-run",
+      "sample_id": "positive",
+      "epoch": 1,
+      "file": "positive.jsonl",
+      "sha256": "edbffdff5c1834b295497e28438005c76f8deb97824830eb94f7120901151450",
+      "bytes": 309,
+      "event_count": 2,
+      "complete": true,
+      "synthetic": true,
+      "scope": "cumulative_sample"
+    },
+    {
+      "run_id": "synthetic-run",
+      "sample_id": "clean",
+      "epoch": 1,
+      "file": "clean.jsonl",
+      "sha256": "16f4ed8a5d2220310aa37e4fe6006798e9e82d4a463b534af099abc57a93574d",
+      "bytes": 139,
+      "event_count": 1,
+      "complete": true,
+      "synthetic": true,
+      "scope": "cumulative_sample"
+    },
+    {
+      "run_id": "synthetic-run",
+      "sample_id": "invalid",
+      "epoch": 1,
+      "file": "invalid.jsonl",
+      "sha256": "ab6086065c32089c624239cbefeeff0fbb5381aaaa9d038d24f9b65e55664eb6",
+      "bytes": 29,
+      "event_count": 1,
+      "complete": true,
+      "synthetic": true,
+      "scope": "cumulative_sample"
+    }
+  ]
+}

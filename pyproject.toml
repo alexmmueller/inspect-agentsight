@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inspect-agentsight"
+version = "0.1.0"
+description = "Synthetic external evidence binding for an Inspect Sentinel monitor"
+requires-python = ">=3.11"
+dependencies = ["inspect-ai==0.3.297", "inspect-sentinel==0.4.1"]
+
+[project.entry-points.inspect_ai]
+inspect_agentsight = "inspect_agentsight.sandbox"
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "--basetemp=.test-tmp"
+pythonpath = ["src", "."]
+testpaths = ["tests"]
