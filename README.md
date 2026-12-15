@@ -2,6 +2,12 @@
 
 An optional [Inspect AI](https://inspect.aisi.org.uk/) sandbox extension that co-deploys [AgentSight](https://github.com/eunomia-bpf/agentsight), correlates process/file observations with tool executions, and supplies that evidence to an Inspect Sentinel monitoring judge. The sensor runs outside the agent container.
 
+## Demo
+
+[![Watch the terminal demo](docs/media/demo-poster.png)](https://github.com/alexmmueller/inspect-agentsight/raw/refs/heads/main/docs/media/demo.mp4)
+
+[Watch/download the video](docs/media/demo.mp4). Actual Linux kernel capture; scripted subject and judge. Terminal-output replay, not screen capture.
+
 ## Run the local example
 
 Requires Python 3.11+. No Docker or API key needed; this example uses synthetic traces and scripted models.

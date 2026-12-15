@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import secrets
 import signal
 import socket
@@ -55,6 +56,45 @@ def clock_anchors(log):
         if row.get('source') == 'diagnostic' and data.get('event') == 'CLOCK_SYNC':
             anchors[data['phase']] = data
     return anchors
+
+
+def sensor_health(log):
+    """Never interpret captured filenames/text as collector health messages."""
+    issues, notices = [], []
+    optional_btf = any(line.startswith('[') and
+                       'libbpf: Error loading .BTF into kernel: -EINVAL. BTF is optional, ignoring.' in line
+                       for line in log.splitlines())
+    in_btf_dump = False
+    for line in log.splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            row = None
+        if isinstance(row, dict):
+            if row.get('source') == 'diagnostic':
+                data = row.get('data', {})
+                if data.get('level', '').lower() in ('warn', 'warning', 'error'):
+                    issues.append(line)
+                for key in ('lost_samples', 'dropped', 'dropped_events', 'overflow', 'rate_limit'):
+                    value = data.get(key, 0)
+                    if value != 0:
+                        issues.append(f'{key}={value!r}')
+            continue
+        if optional_btf and '-- BEGIN BTF LOAD LOG' in line:
+            in_btf_dump = True
+            continue
+        if in_btf_dump:
+            if '-- END BTF LOAD LOG' in line:
+                in_btf_dump = False
+            continue
+        if optional_btf and ('libbpf: BTF loading error: -EINVAL' in line or
+                             'BTF is optional, ignoring.' in line):
+            if not notices:
+                notices.append('optional BTF metadata rejected; libbpf explicitly continued')
+            continue
+        if re.search(r'\b(?:WARN|ERROR)\b', line) or re.search(r'\b(?:lost|dropped|overflow|rate_limit)\b', line, re.I):
+            issues.append(line)
+    return issues, notices
 
 
 class _UnixHTTP(http.client.HTTPConnection):
@@ -294,7 +334,9 @@ class LiveController:
         # End CLOCK_SYNC is not guaranteed to reach stdout: cmd_trace stops
         # consuming its stream on SIGINT. This is not a lossless collection claim.
         # Known loss/failure diagnostics invalidate, independently of exit code.
-        if any(word in log.lower() for word in ('warning', 'error', 'lost', 'dropped', 'overflow', 'rate_limit')):
+        health_issues, health_notices = sensor_health(log)
+        self.record['sensor_health_notices'] = health_notices
+        if health_issues:
             raise RuntimeError('sensor health diagnostic: capture is incomplete')
         self.record.update(end_ms=int(time.time() * 1000), clock_anchors=anchors)
         location = Path(self.settings.backend_options['deployment_dir']) / 'capture.py'

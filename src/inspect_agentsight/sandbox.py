@@ -44,6 +44,15 @@ class ContainerIdentity:
     host_pid: int
 
 
+def is_framework_identity_probe(cmd, *, marked):
+    # Exact read-only Inspect housekeeping, never an arbitrary framework shell.
+    expected = ['/bin/sh', '-c',
+        'inspect_image_path=${PATH-}\nPATH=/usr/sbin:/usr/bin:/sbin:/bin\nexport PATH\nunset CDPATH\n'
+        'while read k v; do case "$k" in Uid:|CapEff:) echo "$k $v";; esac; done < /proc/self/status; '
+        'if [ -e /proc/self/setgroups ]; then read s < /proc/self/setgroups; else s=allow; fi; echo "setgroups: $s"', 'sh']
+    return marked is True and cmd == expected
+
+
 class Controller(Protocol):
     async def start(self, containers: Mapping[str, str]) -> Mapping[str, ContainerIdentity]: ...
     async def snapshot(self, *, complete: bool) -> None: ...
@@ -170,6 +179,13 @@ class AgentSightSandboxEnvironment(Docker):
 
     async def exec(self, cmd, input=None, cwd=None, env=None, user=None, timeout=None,
                    timeout_retry=True, concurrency=True):
+        try:
+            from inspect_ai.util._sandbox._framework_operation import in_framework_sandbox_operation
+            framework_marked = in_framework_sandbox_operation()
+        except ImportError:
+            framework_marked = False
+        if is_framework_identity_probe(cmd, marked=framework_marked):
+            return await super().exec(cmd, input, cwd, env, user, timeout, timeout_retry, concurrency)
         session = self._capture
         async with session.lock:
             if session.failed or session.stopped:
@@ -186,6 +202,7 @@ class AgentSightSandboxEnvironment(Docker):
                 await session.controller.snapshot(complete=True)
                 return result
             except BaseException as error:
+                logging.getLogger(__name__).error("AgentSight execution failed: %r", error)
                 session.failed = True
                 await _cleanup([
                     lambda: session.controller.snapshot(complete=False),

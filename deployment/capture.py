@@ -29,7 +29,8 @@ def export(db, binding, max_rows=10000):
         conn.set_progress_handler(lambda: 1, 2000000)
         conn.row_factory = sqlite3.Row
         schema = {r['name']: r['type'] for r in conn.execute('PRAGMA table_info(audit_events)')}
-        if schema != COLUMNS:
+        # The pinned runtime adds this typed column during its sandbox migration.
+        if schema != COLUMNS and schema != {**COLUMNS, 'sandbox_id': 'TEXT'}:
             raise ValueError('pinned audit_events schema mismatch')
         events = conn.execute(
             "SELECT * FROM audit_events WHERE audit_type IN ('process', 'file') "
